@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کاوش در دنیای متاورس</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Tech Accents -->
+    <!-- Application Structure Plan: A thematic, single-page scrolling application with a sticky navigation bar. The structure is designed for progressive disclosure of information, starting with basic definitions and moving to more complex topics like technology, applications, and challenges. Key interactions include clickable cards to reveal details, a layered diagram for technology architecture, and interactive charts for comparing applications and analyzing challenges. This non-linear, topic-based structure was chosen over a simple report layout to empower users to explore concepts at their own pace and make complex information more digestible and engaging. -->
+    <!-- Visualization & Content Choices: 
+        1. Intro (What is it?): Report Info -> Differentiating Metaverse, VR, AR. Goal -> Inform/Compare. Viz -> Interactive Cards. Interaction -> Click to reveal text. Justification -> Simplifies initial complex definitions. Library -> HTML/CSS/JS.
+        2. Characteristics: Report Info -> Core features (Persistence, Interoperability, etc.). Goal -> Organize/Inform. Viz -> Clickable Grid. Interaction -> Click to show details. Justification -> Breaks down dense info into scannable parts. Library -> HTML/CSS/JS.
+        3. Technology: Report Info -> Layered architecture (Infrastructure, AI, Economy). Goal -> Organize/Explain. Viz -> Custom HTML/CSS layered diagram. Interaction -> Click on layers to get descriptions. Justification -> Visually represents the hierarchical structure effectively. Library -> HTML/CSS/JS.
+        4. Applications: Report Info -> Opportunities and challenges in various fields. Goal -> Compare/Analyze. Viz -> Interactive Bar Chart. Interaction -> Buttons to switch data context. Justification -> Provides a quick visual comparison of potential vs. risk. Library -> Chart.js.
+        5. Challenges: Report Info -> Legal, security, social issues. Goal -> Analyze/Compare. Viz -> Interactive Radar Chart. Interaction -> Dropdown to select a challenge. Justification -> Visualizes the multi-faceted impact of each challenge. Library -> Chart.js.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #FDFBF8;
+            color: #3D3B38;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #8A6E51;
+            border-bottom-color: #8A6E51;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tech-layer {
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+        }
+        .tech-layer:hover, .tech-layer.active {
+            background-color: #EFEAE4;
+            border-color: #8A6E51;
+        }
+        .btn-filter {
+            transition: all 0.3s ease;
+        }
+        .btn-filter.active {
+            background-color: #8A6E51;
+            color: #FFFFFF;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 450px;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1C7BC;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8A6E51;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="sticky top-0 z-50 bg-[#FDFBF8]/80 backdrop-blur-sm shadow-sm">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-[#8A6E51]">کاوش در متاورس</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4 space-x-reverse">
+                        <a href="#what-is" class="nav-link px-3 py-2 rounded-md text-sm font-medium">متاورس چیست؟</a>
+                        <a href="#features" class="nav-link px-3 py-2 rounded-md text-sm font-medium">ویژگی‌ها</a>
+                        <a href="#tech" class="nav-link px-3 py-2 rounded-md text-sm font-medium">فناوری</a>
+                        <a href="#applications" class="nav-link px-3 py-2 rounded-md text-sm font-medium">کاربردها</a>
+                        <a href="#challenges" class="nav-link px-3 py-2 rounded-md text-sm font-medium">چالش‌ها</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <section id="hero" class="text-center py-16">
+            <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">به دنیای <span class="text-[#8A6E51]">متاورس</span> خوش آمدید</h2>
+            <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-600">
+                متاورس، فراتر از یک مفهوم، یک لایه جدید و تکامل‌یافته از اینترنت است که فضاهای دیجیتال و واقعی را به شکلی بی‌وقفه در هم می‌آمیزد. این اپلیکیشن تعاملی به شما کمک می‌کند تا با ابعاد مختلف این دنیای نوظهور آشنا شوید.
+            </p>
+        </section>
+
+        <section id="what-is" class="py-16">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold">متاورس چیست؟</h3>
+                <p class="mt-2 text-gray-500">تمایز میان متاورس، واقعیت مجازی (VR) و واقعیت افزوده (AR)</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="card bg-white p-6 rounded-lg border border-gray-200 text-center">
+                    <div class="text-4xl mb-4">🌌</div>
+                    <h4 class="text-xl font-bold mb-2">متاورس (Metaverse)</h4>
+                    <p class="text-gray-600">یک فضای مجازی مشترک و پایدار که از ادغام دنیای فیزیکی و دیجیتال به وجود آمده و کاربران می‌توانند در آن با یکدیگر و با اشیاء دیجیتال تعامل کنند. متاورس یک اکوسیستم کامل است.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-lg border border-gray-200 text-center">
+                    <div class="text-4xl mb-4">🕶️</div>
+                    <h4 class="text-xl font-bold mb-2">واقعیت مجازی (VR)</h4>
+                    <p class="text-gray-600">فناوری که کاربر را به طور کامل در یک محیط مجازی غوطه‌ور می‌کند و ارتباط او با دنیای واقعی را قطع می‌کند. VR یکی از راه‌های ورود به متاورس است، اما خود متاورس نیست.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-lg border border-gray-200 text-center">
+                    <div class="text-4xl mb-4">📱</div>
+                    <h4 class="text-xl font-bold mb-2">واقعیت افزوده (AR)</h4>
+                    <p class="text-gray-600">فناوری که عناصر دیجیتال را بر روی دنیای واقعی کاربر اضافه می‌کند و تجربه واقعیت را غنی‌تر می‌سازد، بدون اینکه آن را جایگزین کند. AR پلی میان دنیای واقعی و متاورس است.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="py-16 bg-[#F9F6F2] rounded-lg">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold">ویژگی‌های بنیادین یک متاورس واقعی</h3>
+                <p class="mt-2 text-gray-500">چه چیزی متاورس را از یک بازی آنلاین ساده متمایز می‌کند؟ روی هر کارت کلیک کنید.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6" id="features-grid">
+            </div>
+        </section>
+
+        <section id="tech" class="py-16">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold">معماری فناوری متاورس</h3>
+                <p class="mt-2 text-gray-500">فناوری‌های کلیدی که این دنیای دیجیتال را ممکن می‌سازند. برای مشاهده جزئیات، روی هر لایه کلیک کنید.</p>
+            </div>
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="md:w-1/3">
+                    <div id="tech-layers-buttons" class="space-y-4">
+                        <div class="tech-layer p-4 rounded-lg border-2 border-transparent text-right" data-layer="infrastructure">
+                            <h4 class="font-bold text-lg">لایه زیرساخت 🌐</h4>
+                            <p class="text-sm">ستون فقرات اتصال و پردازش</p>
+                        </div>
+                        <div class="tech-layer p-4 rounded-lg border-2 border-transparent text-right" data-layer="intelligence">
+                            <h4 class="font-bold text-lg">لایه هوش و داده 🧠</h4>
+                            <p class="text-sm">ایجاد یک دنیای پویا و هوشمند</p>
+                        </div>
+                        <div class="tech-layer p-4 rounded-lg border-2 border-transparent text-right" data-layer="economy">
+                            <h4 class="font-bold text-lg">لایه اقتصادی 💰</h4>
+                            <p class="text-sm">مالکیت دیجیتال و خلق ارزش</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:w-2/3 bg-white p-6 rounded-lg border border-gray-200 min-h-[250px]">
+                    <div id="tech-layer-content">
+                        <p class="text-gray-500">لطفاً برای مشاهده توضیحات، یک لایه را از سمت راست انتخاب کنید.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="applications" class="py-16 bg-[#F9F6F2] rounded-lg">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold">کاربردها و فرصت‌ها</h3>
+                <p class="mt-2 text-gray-500">متاورس چگونه صنایع مختلف را دگرگون می‌کند؟</p>
+            </div>
+            <div class="flex justify-center flex-wrap gap-3 mb-8" id="app-filters">
+                <button class="btn-filter px-4 py-2 bg-white border border-gray-300 rounded-full text-sm font-medium" data-app="education">آموزش و یادگیری</button>
+                <button class="btn-filter px-4 py-2 bg-white border border-gray-300 rounded-full text-sm font-medium" data-app="healthcare">پزشکی و سلامت</button>
+                <button class="btn-filter px-4 py-2 bg-white border border-gray-300 rounded-full text-sm font-medium" data-app="business">تجارت و کسب‌وکار</button>
+                <button class="btn-filter px-4 py-2 bg-white border border-gray-300 rounded-full text-sm font-medium" data-app="social">تعاملات اجتماعی</button>
+            </div>
+            <div class="grid lg:grid-cols-5 gap-8 items-center">
+                <div class="lg:col-span-2">
+                    <h4 id="app-title" class="text-2xl font-bold mb-4">آموزش و یادگیری</h4>
+                    <p id="app-description" class="text-gray-600">متاورس می‌تواند محیط‌های آموزشی غوطه‌ور و جذابی ایجاد کند که فراتر از کلاس‌های آنلاین سنتی هستند. شبیه‌سازی‌های آموزشی، به دانش‌آموزان اجازه می‌دهند تا در محیطی امن و بدون ریسک، آزمایش‌های خطرناک انجام داده یا جراحی‌های پیچیده را تمرین کنند.</p>
+                </div>
+                <div class="lg:col-span-3">
+                    <div class="chart-container">
+                        <canvas id="applicationsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="challenges" class="py-16">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold">چالش‌ها و آینده متاورس</h3>
+                <p class="mt-2 text-gray-500">موانع حقوقی، امنیتی و اجتماعی در مسیر توسعه متاورس</p>
+            </div>
+            <div class="max-w-sm mx-auto mb-8">
+                <select id="challenge-selector" class="w-full p-3 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8A6E51]">
+                    <option value="legal">مسائل حقوقی و حاکمیتی</option>
+                    <option value="security">امنیت و حریم خصوصی</option>
+                    <option value="social">پیامدهای اجتماعی و روانی</option>
+                </select>
+            </div>
+            <div class="grid lg:grid-cols-5 gap-8 items-center">
+                <div class="lg:col-span-3">
+                    <div class="chart-container">
+                        <canvas id="challengesChart"></canvas>
+                    </div>
+                </div>
+                <div class="lg:col-span-2">
+                    <h4 id="challenge-title" class="text-2xl font-bold mb-4">مسائل حقوقی و حاکمیتی</h4>
+                    <p id="challenge-description" class="text-gray-600">ماهیت غیرمتمرکز و جهانی متاورس، مناطق خاکستری جدیدی در قوانین ایجاد می‌کند. چالش‌هایی مانند تعیین مالکیت قانونی دارایی‌های مجازی، پیچیدگی هویت‌های دیجیتال و دشواری در اجرای قوانین، نیازمند چارچوب‌های نظارتی جدید و همکاری بین‌المللی است.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#3D3B38] text-white mt-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center">
+            <p class="text-sm">این اپلیکیشن تعاملی بر اساس گزارش جامع متاورس طراحی شده است.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const featuresData = [
+                {
+                    icon: '⏳',
+                    title: 'پایداری (Persistence)',
+                    description: 'متاورس همیشه روشن است و حتی در غیاب شما به تکامل خود ادامه می‌دهد. رویدادها در آن دائمی هستند و بر تجربه کاربران آینده تأثیر می‌گذارند.'
+                },
+                {
+                    icon: '🤝',
+                    title: 'تعامل‌پذیری (Interoperability)',
+                    description: 'امکان انتقال روان هویت، دارایی‌ها و داده‌ها بین پلتفرم‌های مختلف. آواتار و آیتم‌های شما در کل اکوسیستم متاورس قابل استفاده هستند.'
+                },
+                {
+                    icon: '💸',
+                    title: 'اقتصاد غیرمتمرکز',
+                    description: 'مبتنی بر بلاک‌چین و NFT، که مالکیت واقعی دارایی‌های دیجیتال را به کاربران می‌دهد و امکان کسب درآمد واقعی را فراهم می‌کند.'
+                },
+                {
+                    icon: '🧘',
+                    title: 'حس حضور (Presence)',
+                    description: 'ایجاد احساس واقعی حضور فیزیکی در محیط مجازی که کلید غوطه‌وری کامل است و تعاملات را طبیعی‌تر و معنادارتر می‌کند.'
+                }
+            ];
+
+            const featuresGrid = document.getElementById('features-grid');
+            featuresData.forEach(feature => {
+                const card = document.createElement('div');
+                card.className = 'feature-card bg-white p-6 rounded-lg border border-gray-200 cursor-pointer';
+                card.innerHTML = `
+                    <div class="flex items-center text-right mb-4">
+                        <div class="text-3xl ml-4">${feature.icon}</div>
+                        <div>
+                            <h4 class="text-lg font-bold">${feature.title}</h4>
+                        </div>
+                    </div>
+                    <p class="description text-gray-600 text-sm hidden">${feature.description}</p>
+                `;
+                featuresGrid.appendChild(card);
+            });
+
+            featuresGrid.addEventListener('click', (e) => {
+                const card = e.target.closest('.feature-card');
+                if (card) {
+                    const desc = card.querySelector('.description');
+                    desc.classList.toggle('hidden');
+                    card.classList.toggle('bg-[#EFEAE4]');
+                }
+            });
+            
+            const techLayersData = {
+                infrastructure: {
+                    title: 'لایه زیرساخت 🌐',
+                    content: 'این لایه پایه و اساس متاورس است. شامل شبکه‌های پرسرعت <strong>5G/6G</strong> برای تأمین پهنای باند بالا و تأخیر پایین، و فناوری <strong>پردازش لبه (Edge Computing)</strong> برای به حداقل رساندن تأخیر و ایجاد تجربه‌ای روان و بی‌درنگ می‌شود. بدون این زیرساخت، یک متاورس مقیاس‌پذیر و غوطه‌ور ممکن نیست.'
+                },
+                intelligence: {
+                    title: 'لایه هوش و داده 🧠',
+                    content: '<strong>هوش مصنوعی (AI)</strong> در این لایه نقش کلیدی دارد. AI با تحلیل داده‌های کاربران، محیط‌ها را شخصی‌سازی کرده و شخصیت‌های غیربازیکن (NPC) واقع‌گرایانه خلق می‌کند. <strong>اینترنت اشیا (IoT)</strong> نیز با اتصال حسگرهای دنیای واقعی به متاورس، پلی بین دو جهان ایجاد کرده و تجربه‌های ترکیبی را ممکن می‌سازد.'
+                },
+                economy: {
+                    title: 'لایه اقتصادی 💰',
+                    content: 'این لایه بر پایه <strong>بلاک‌چین</strong>، <strong>توکن‌های غیرقابل معاوضه (NFT)</strong> و <strong>ارزهای دیجیتال</strong> بنا شده است. بلاک‌چین مالکیت امن و شفاف دارایی‌های دیجیتال را تضمین می‌کند و NFTها به کاربران امکان می‌دهند مالکیت واقعی آیتم‌های منحصر به فرد مجازی را در اختیار داشته باشند.'
+                }
+            };
+
+            const techButtonsContainer = document.getElementById('tech-layers-buttons');
+            const techContentContainer = document.getElementById('tech-layer-content');
+            
+            techButtonsContainer.addEventListener('click', (e) => {
+                const button = e.target.closest('.tech-layer');
+                if (button) {
+                    const layerId = button.dataset.layer;
+                    
+                    document.querySelectorAll('.tech-layer').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    techContentContainer.innerHTML = `
+                        <h4 class="text-xl font-bold mb-3">${techLayersData[layerId].title}</h4>
+                        <p class="text-gray-700 leading-relaxed">${techLayersData[layerId].content}</p>
+                    `;
+                }
+            });
+            
+            techButtonsContainer.querySelector('.tech-layer').click();
+
+            const applicationsData = {
+                education: {
+                    title: 'آموزش و یادگیری',
+                    description: 'متاورس می‌تواند محیط‌های آموزشی غوطه‌ور و جذابی ایجاد کند که فراتر از کلاس‌های آنلاین سنتی هستند. شبیه‌سازی‌های آموزشی، به دانش‌آموزان اجازه می‌دهند تا در محیطی امن و بدون ریسک، آزمایش‌های خطرناک انجام داده یا جراحی‌های پیچیده را تمرین کنند.',
+                    values: [85, 40]
+                },
+                healthcare: {
+                    title: 'پزشکی و سلامت',
+                    description: 'از آموزش دقیق جراحی با مدل‌های سه‌بعدی گرفته تا برنامه‌ریزی قبل از عمل و توانبخشی مجازی. متاورس می‌تواند برای مراقبت‌های از راه دور و حتی درمان‌های سلامت روان به کار گرفته شود.',
+                    values: [90, 60]
+                },
+                business: {
+                    title: 'تجارت و کسب‌وکار',
+                    description: 'شرکت‌ها می‌توانند جلسات کاری را در فضاهای مجازی برگزار کنند و برندها با ایجاد فروشگاه‌های مجازی، تجربه‌های تعاملی و شخصی‌سازی‌شده برای مشتریان خود فراهم کنند.',
+                    values: [80, 70]
+                },
+                social: {
+                    title: 'تعاملات اجتماعی',
+                    description: 'متاورس با شکستن محدودیت‌های جغرافیایی، امکان ایجاد اجتماعات جهانی و برقراری ارتباطات عمیق‌تر را فراهم می‌کند، اما خطر اعتیاد و قطبی‌سازی اجتماعی را نیز به همراه دارد.',
+                    values: [75, 75]
+                }
+            };
+
+            const appCtx = document.getElementById('applicationsChart').getContext('2d');
+            const applicationsChart = new Chart(appCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['فرصت‌ها', 'چالش‌ها'],
+                    datasets: [{
+                        label: 'میزان تأثیر',
+                        data: applicationsData.education.values,
+                        backgroundColor: ['#8A6E51', '#D1C7BC'],
+                        borderColor: ['#6F5841', '#B0A69A'],
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            rtl: true,
+                            textDirection: 'rtl'
+                        }
+                    }
+                }
+            });
+
+            const appFilters = document.getElementById('app-filters');
+            const appTitle = document.getElementById('app-title');
+            const appDescription = document.getElementById('app-description');
+
+            appFilters.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    const appId = e.target.dataset.app;
+                    
+                    document.querySelectorAll('#app-filters button').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+
+                    appTitle.textContent = applicationsData[appId].title;
+                    appDescription.textContent = applicationsData[appId].description;
+
+                    applicationsChart.data.datasets[0].data = applicationsData[appId].values;
+                    applicationsChart.update();
+                }
+            });
+            
+            appFilters.querySelector('button').classList.add('active');
+
+            const challengesData = {
+                legal: {
+                    title: 'مسائل حقوقی و حاکمیتی',
+                    description: 'ماهیت غیرمتمرکز و جهانی متاورس، مناطق خاکستری جدیدی در قوانین ایجاد می‌کند. چالش‌هایی مانند تعیین مالکیت قانونی دارایی‌های مجازی، پیچیدگی هویت‌های دیجیتال و دشواری در اجرای قوانین، نیازمند چارچوب‌های نظارتی جدید و همکاری بین‌المللی است.',
+                    values: [85, 70, 60, 75, 50]
+                },
+                security: {
+                    title: 'امنیت و حریم خصوصی',
+                    description: 'جمع‌آوری حجم عظیمی از داده‌های بیومتریک و رفتاری کاربران، خطر سوءاستفاده تجاری و هک را افزایش می‌دهد. حفاظت از هویت دیجیتال و داده‌های شخصی یکی از بزرگترین نگرانی‌هاست.',
+                    values: [70, 90, 80, 65, 85]
+                },
+                social: {
+                    title: 'پیامدهای اجتماعی و روانی',
+                    description: 'خطر اعتیاد به دنیای مجازی، "غم و اندوه پس از VR"، و تشدید قطبی‌سازی اجتماعی از طریق "حباب‌های فیلتر" از جمله پیامدهای منفی بالقوه هستند که سلامت روان و انسجام اجتماعی را تهدید می‌کنند.',
+                    values: [60, 85, 90, 80, 70]
+                }
+            };
+
+            const chCtx = document.getElementById('challengesChart').getContext('2d');
+            const challengesChart = new Chart(chCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['ریسک قانونی', 'ریسک امنیتی', 'تأثیر اجتماعی', 'پیچیدگی فنی', 'ریسک اقتصادی'],
+                    datasets: [{
+                        label: 'سطح چالش',
+                        data: challengesData.legal.values,
+                        backgroundColor: 'rgba(138, 110, 81, 0.2)',
+                        borderColor: '#8A6E51',
+                        pointBackgroundColor: '#8A6E51',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#8A6E51'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: '#E0DACE'
+                            },
+                            grid: {
+                                color: '#E0DACE'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 12,
+                                    family: "'Vazirmatn', sans-serif"
+                                },
+                                color: '#3D3B38'
+                            },
+                            ticks: {
+                                backdropColor: '#FDFBF8',
+                                color: '#8A6E51'
+                            },
+                            min: 0,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            rtl: true,
+                            textDirection: 'rtl'
+                        }
+                    }
+                }
+            });
+
+            const challengeSelector = document.getElementById('challenge-selector');
+            const challengeTitle = document.getElementById('challenge-title');
+            const challengeDescription = document.getElementById('challenge-description');
+
+            challengeSelector.addEventListener('change', (e) => {
+                const challengeId = e.target.value;
+                challengeTitle.textContent = challengesData[challengeId].title;
+                challengeDescription.textContent = challengesData[challengeId].description;
+                challengesChart.data.datasets[0].data = challengesData[challengeId].values;
+                challengesChart.update();
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section[id]');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 80) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
